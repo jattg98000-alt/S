@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel · Proxy Tester Pro{% endblock %}
+
+{% block content %}
+<div class="mb-6 grid gap-4 md:grid-cols-4">
+    <div class="glass rounded-3xl p-5 shadow-neon">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Users</p>
+        <p class="mt-3 text-3xl font-bold text-white">{{ users|length }}</p>
+    </div>
+    <div class="glass rounded-3xl p-5 shadow-neon">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-400">APIs</p>
+        <p class="mt-3 text-3xl font-bold text-cyan-200">{{ apis|length }}</p>
+    </div>
+    <div class="glass rounded-3xl p-5 shadow-neon">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Saved Sites</p>
+        <p class="mt-3 text-3xl font-bold text-fuchsia-200">{{ sites|length }}</p>
+    </div>
+    <div class="glass rounded-3xl p-5 shadow-neon">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Saved Proxies</p>
+        <p class="mt-3 text-3xl font-bold text-lime-300">{{ proxies|length }}</p>
+    </div>
+</div>
+
+<div class="grid gap-6 2xl:grid-cols-2">
+    <section class="glass rounded-3xl p-6 shadow-neon">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-cyan-200">App Settings</h2>
+        <form action="{{ url_for('update_settings') }}" method="post" class="mt-6 grid gap-4 lg:grid-cols-2">
+            <div class="lg:col-span-2">
+                <label class="mb-2 block text-sm text-slate-300">Telegram Bot Token</label>
+                <input name="telegram_bot_token" value="{{ settings['telegram_bot_token'] }}" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-cyan-300" placeholder="Required for Telegram DM alerts" />
+            </div>
+            <div>
+                <label class="mb-2 block text-sm text-slate-300">Daily Free Credits</label>
+                <input name="daily_free_credits" value="{{ settings['daily_free_credits'] }}" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-cyan-300" />
+            </div>
+            <div class="flex items-end">
+                <button class="w-full rounded-2xl bg-cyan-400 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-300">Save Settings</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="glass rounded-3xl p-6 shadow-magenta">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-fuchsia-200">Add Probe API</h2>
+        <form action="{{ url_for('create_api') }}" method="post" class="mt-6 space-y-4">
+            <div class="grid gap-4 lg:grid-cols-2">
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Name</label>
+                    <input name="name" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-fuchsia-300" placeholder="Built-in HTTP Probe" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Timeout Seconds</label>
+                    <input name="timeout_seconds" value="12" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-fuchsia-300" />
+                </div>
+            </div>
+            <div>
+                <label class="mb-2 block text-sm text-slate-300">Endpoint Template</label>
+                <input name="endpoint_template" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 font-mono text-sm text-white outline-none transition focus:border-fuchsia-300" placeholder="builtin://http-probe?site={site}&ip={ip}&proxy={proxy}" />
+            </div>
+            <div class="grid gap-4 lg:grid-cols-2">
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Extra Query Params</label>
+                    <input name="extra_params" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 font-mono text-sm text-white outline-none transition focus:border-fuchsia-300" placeholder="region=us-east&mode=fast" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Usage Limit (0 = unlimited)</label>
+                    <input name="usage_limit" value="0" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-fuchsia-300" />
+                </div>
+            </div>
+            <div>
+                <label class="mb-2 block text-sm text-slate-300">Notes</label>
+                <textarea name="notes" rows="3" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none transition focus:border-fuchsia-300" placeholder="Internal scope, owner, or routing notes"></textarea>
+            </div>
+            <label class="flex items-center gap-3 text-sm text-slate-300">
+                <input type="checkbox" name="enabled" checked class="rounded border-slate-500 bg-slate-900 text-fuchsia-400 focus:ring-fuchsia-400" />
+                Enable immediately
+            </label>
+            <button class="rounded-2xl bg-fuchsia-500 px-5 py-3 font-semibold text-white hover:bg-fuchsia-400">Add API</button>
+        </form>
+    </section>
+
+    <section class="glass rounded-3xl p-6 shadow-neon 2xl:col-span-2">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-cyan-200">Manage Probe APIs</h2>
+        <div class="mt-6 space-y-4">
+            {% for api in apis %}
+                <form action="{{ url_for('update_api', api_id=api['id']) }}" method="post" class="rounded-3xl border border-slate-800 bg-slate-950/50 p-5">
+                    <div class="grid gap-4 xl:grid-cols-[0.9fr_1.6fr_0.9fr_0.7fr_0.9fr]">
+                        <input name="name" value="{{ api['name'] }}" class="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-300" />
+                        <input name="endpoint_template" value="{{ api['endpoint_template'] }}" class="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-white outline-none focus:border-cyan-300" />
+                        <input name="extra_params" value="{{ api['extra_params'] }}" class="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-white outline-none focus:border-cyan-300" />
+                        <input name="usage_limit" value="{{ api['usage_limit'] }}" class="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-300" />
+                        <input name="timeout_seconds" value="{{ api['timeout_seconds'] }}" class="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-300" />
+                    </div>
+                    <div class="mt-4 grid gap-4 xl:grid-cols-[1.6fr_auto_auto]">
+                        <textarea name="notes" rows="2" class="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300">{{ api['notes'] }}</textarea>
+                        <label class="flex items-center gap-3 rounded-2xl border border-slate-700 px-4 py-3 text-sm text-slate-300">
+                            <input type="checkbox" name="enabled" {% if api['enabled'] %}checked{% endif %} class="rounded border-slate-500 bg-slate-900 text-cyan-400 focus:ring-cyan-400" />
+                            Enabled
+                        </label>
+                        <div class="flex gap-3">
+                            <button class="rounded-2xl bg-cyan-400 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-300">Save</button>
+                            <button formaction="{{ url_for('delete_api', api_id=api['id']) }}" class="rounded-2xl bg-rose-500 px-4 py-3 font-semibold text-white hover:bg-rose-400">Delete</button>
+                        </div>
+                    </div>
+                </form>
+            {% else %}
+                <p class="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-5 text-sm text-slate-500">No APIs configured.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 shadow-neon">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-lime-300">Saved Sites</h2>
+        <form action="{{ url_for('create_site') }}" method="post" class="mt-6 space-y-4">
+            <input name="name" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none focus:border-lime-300" placeholder="Status URL" />
+            <input name="url" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none focus:border-lime-300" placeholder="https://example.com/health or https://{ip}" />
+            <label class="flex items-center gap-3 text-sm text-slate-300">
+                <input type="checkbox" name="active" checked class="rounded border-slate-500 bg-slate-900 text-lime-400 focus:ring-lime-400" />
+                Active
+            </label>
+            <div class="flex gap-3">
+                <button class="rounded-2xl bg-lime-400 px-5 py-3 font-semibold text-slate-950 hover:bg-lime-300">Add Site</button>
+                <button formaction="{{ url_for('admin_test_site') }}" name="site_url" value="https://example.com" class="rounded-2xl bg-slate-800 px-5 py-3 font-semibold text-white hover:bg-slate-700">Quick Example Test</button>
+            </div>
+        </form>
+
+        <div class="mt-6 space-y-3">
+            {% for site in sites %}
+                <form action="{{ url_for('update_site', site_id=site['id']) }}" method="post" class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+                    <div class="space-y-3">
+                        <input name="name" value="{{ site['name'] }}" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-lime-300" />
+                        <input name="url" value="{{ site['url'] }}" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-lime-300" />
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="flex items-center gap-3 text-sm text-slate-300">
+                                <input type="checkbox" name="active" {% if site['active'] %}checked{% endif %} class="rounded border-slate-500 bg-slate-900 text-lime-400 focus:ring-lime-400" />
+                                Active
+                            </label>
+                            <button class="rounded-2xl bg-lime-400 px-4 py-2 font-semibold text-slate-950 hover:bg-lime-300">Save</button>
+                            <button formaction="{{ url_for('delete_site', site_id=site['id']) }}" class="rounded-2xl bg-rose-500 px-4 py-2 font-semibold text-white hover:bg-rose-400">Delete</button>
+                        </div>
+                    </div>
+                </form>
+            {% else %}
+                <p class="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-5 text-sm text-slate-500">No saved sites yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 shadow-magenta">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-fuchsia-200">Saved Proxies</h2>
+        <form action="{{ url_for('create_proxy') }}" method="post" class="mt-6 space-y-4">
+            <input name="label" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none focus:border-fuchsia-300" placeholder="Core egress" />
+            <input name="proxy_url" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none focus:border-fuchsia-300" placeholder="http://127.0.0.1:8080" />
+            <label class="flex items-center gap-3 text-sm text-slate-300">
+                <input type="checkbox" name="active" checked class="rounded border-slate-500 bg-slate-900 text-fuchsia-400 focus:ring-fuchsia-400" />
+                Active
+            </label>
+            <button class="rounded-2xl bg-fuchsia-500 px-5 py-3 font-semibold text-white hover:bg-fuchsia-400">Add Proxy</button>
+        </form>
+
+        <form action="{{ url_for('bulk_create_proxies') }}" method="post" class="mt-6 rounded-3xl border border-slate-800 bg-slate-950/50 p-4">
+            <p class="text-sm font-semibold text-slate-200">Bulk Import</p>
+            <input name="label" class="mt-4 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-fuchsia-300" placeholder="Imported Proxy" />
+            <textarea name="proxy_lines" rows="5" class="mt-4 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-white outline-none focus:border-fuchsia-300" placeholder="one proxy per line"></textarea>
+            <button class="mt-4 rounded-2xl bg-slate-800 px-4 py-3 font-semibold text-white hover:bg-slate-700">Import Lines</button>
+        </form>
+
+        <div class="mt-6 space-y-3">
+            {% for proxy in proxies %}
+                <form action="{{ url_for('update_proxy', proxy_id=proxy['id']) }}" method="post" class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+                    <div class="space-y-3">
+                        <input name="label" value="{{ proxy['label'] }}" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-fuchsia-300" />
+                        <input name="proxy_url" value="{{ proxy['proxy_url'] }}" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-white outline-none focus:border-fuchsia-300" />
+                        <p class="text-xs text-slate-500">
+                            Last test: {{ proxy['last_status'] or 'never' }} · {{ proxy['last_latency_ms'] or '-' }} ms · {{ proxy['last_checked_at'] or '-' }}
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="flex items-center gap-3 text-sm text-slate-300">
+                                <input type="checkbox" name="active" {% if proxy['active'] %}checked{% endif %} class="rounded border-slate-500 bg-slate-900 text-fuchsia-400 focus:ring-fuchsia-400" />
+                                Active
+                            </label>
+                            <button class="rounded-2xl bg-fuchsia-500 px-4 py-2 font-semibold text-white hover:bg-fuchsia-400">Save</button>
+                            <button formaction="{{ url_for('test_saved_proxy', proxy_id=proxy['id']) }}" class="rounded-2xl bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-700">Test</button>
+                            <button formaction="{{ url_for('delete_proxy', proxy_id=proxy['id']) }}" class="rounded-2xl bg-rose-500 px-4 py-2 font-semibold text-white hover:bg-rose-400">Delete</button>
+                        </div>
+                    </div>
+                </form>
+            {% else %}
+                <p class="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-5 text-sm text-slate-500">No saved proxies yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 shadow-neon 2xl:col-span-2">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-cyan-200">Users & Credits</h2>
+        <div class="mt-6 overflow-x-auto rounded-3xl border border-slate-800">
+            <table class="min-w-full divide-y divide-slate-800 text-sm">
+                <thead class="bg-slate-950/80 text-left text-xs uppercase tracking-[0.25em] text-slate-400">
+                    <tr>
+                        <th class="px-4 py-3">User</th>
+                        <th class="px-4 py-3">Role</th>
+                        <th class="px-4 py-3">Credits</th>
+                        <th class="px-4 py-3">Telegram</th>
+                        <th class="px-4 py-3">Created</th>
+                        <th class="px-4 py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-900 bg-slate-950/35 text-slate-200">
+                    {% for user in users %}
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">{{ user["username"] }}</td>
+                            <td class="px-4 py-3">
+                                <form action="{{ url_for('update_user_role', user_id=user['id']) }}" method="post" class="flex gap-2">
+                                    <select name="role" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-cyan-300">
+                                        {% for role in ["free", "premium", "admin"] %}
+                                            <option value="{{ role }}" {% if user["role"] == role %}selected{% endif %}>{{ role }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="rounded-xl bg-cyan-400 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-300">Save</button>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3">
+                                <form action="{{ url_for('update_user_credits', user_id=user['id']) }}" method="post" class="flex gap-2">
+                                    <input name="credits" value="{{ user['credits'] }}" class="w-28 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-cyan-300" />
+                                    <button class="rounded-xl bg-lime-400 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-lime-300">Update</button>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3 font-mono text-xs text-slate-400">{{ user["telegram_chat_id"] or "-" }}</td>
+                            <td class="px-4 py-3 text-slate-400">{{ user["created_at"] }}</td>
+                            <td class="px-4 py-3 text-slate-500">Managed inline</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No users available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 shadow-magenta">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-fuchsia-200">Positive Results</h2>
+        <div class="mt-6 space-y-3">
+            {% for row in result_hits %}
+                <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="font-semibold text-lime-300">{{ row["username"] or "unknown" }} · {{ row["api_name"] }}</p>
+                        <span class="rounded-full border border-lime-400/25 bg-lime-500/10 px-3 py-1 text-xs uppercase tracking-[0.2em] text-lime-200">{{ row["status"] }}</span>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-300">Target: <span class="font-mono text-xs">{{ row["target"] }}</span></p>
+                    <p class="mt-1 text-sm text-slate-400">Summary: {{ row["summary"] or "-" }}</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ row["created_at"] }}</p>
+                </div>
+            {% else %}
+                <p class="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-5 text-sm text-slate-500">No positive results captured yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 shadow-neon">
+        <h2 class="text-2xl font-bold uppercase tracking-[0.2em] text-cyan-200">Activity Logs</h2>
+        <div class="mt-6 space-y-3">
+            {% for log in logs %}
+                <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="font-semibold text-white">{{ log["action"] }}</p>
+                        <span class="text-xs text-slate-500">{{ log["created_at"] }}</span>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-300">{{ log["details"] }}</p>
+                    <p class="mt-1 text-xs text-slate-500">User: {{ log["username"] or "system" }}</p>
+                </div>
+            {% else %}
+                <p class="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-5 text-sm text-slate-500">No logs recorded yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

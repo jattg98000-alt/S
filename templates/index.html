@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In · Proxy Tester Pro{% endblock %}
+
+{% block content %}
+<section class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+    <div class="glass rounded-3xl p-8 shadow-neon">
+        <div class="inline-flex items-center rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-cyan-200">
+            Cyberpunk monitoring stack
+        </div>
+        <h1 class="mt-6 text-4xl font-black uppercase tracking-[0.2em] text-white sm:text-5xl">
+            Build visibility into proxy health and site reachability.
+        </h1>
+        <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
+            Proxy Tester Pro gives your team a neon-styled dashboard for shared proxies, saved sites,
+            multi-endpoint probe APIs, live batch scans, result streaming, scan credits, and Telegram DM alerts.
+        </p>
+
+        <div class="mt-8 grid gap-4 md:grid-cols-3">
+            <div class="rounded-2xl border border-cyan-400/20 bg-slate-950/30 p-4">
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Live Proxy Checker</p>
+                <p class="mt-2 text-sm text-slate-200">Validate proxy reachability and latency in one place.</p>
+            </div>
+            <div class="rounded-2xl border border-fuchsia-400/20 bg-slate-950/30 p-4">
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Site Accessibility Tester</p>
+                <p class="mt-2 text-sm text-slate-200">Probe known targets with built-in or custom API endpoints.</p>
+            </div>
+            <div class="rounded-2xl border border-lime-400/20 bg-slate-950/30 p-4">
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Scan Credits</p>
+                <p class="mt-2 text-sm text-slate-200">Track usage with free, premium, and admin roles.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="glass rounded-3xl p-6 shadow-magenta">
+            <h2 class="text-xl font-bold uppercase tracking-[0.25em] text-cyan-200">Sign In</h2>
+            <form action="{{ url_for('login') }}" method="post" class="mt-6 space-y-4">
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Username</label>
+                    <input name="username" required class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none ring-0 transition focus:border-cyan-300" placeholder="operator" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Password</label>
+                    <input name="password" type="password" required class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-cyan-300" placeholder="Minimum 8 characters" />
+                </div>
+                <button class="w-full rounded-2xl bg-cyan-400 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-300">
+                    Enter Dashboard
+                </button>
+            </form>
+        </div>
+
+        <div class="glass rounded-3xl p-6 shadow-neon">
+            <h2 class="text-xl font-bold uppercase tracking-[0.25em] text-fuchsia-200">Create Account</h2>
+            <form action="{{ url_for('register') }}" method="post" class="mt-6 space-y-4">
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Username</label>
+                    <input name="username" required class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-fuchsia-300" placeholder="new-operator" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Password</label>
+                    <input name="password" type="password" required class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-fuchsia-300" placeholder="Create a strong password" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm text-slate-300">Telegram Chat ID <span class="text-slate-500">(optional)</span></label>
+                    <input name="telegram_chat_id" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-fuchsia-300" placeholder="Receive DM alerts for positive results" />
+                </div>
+                <button class="w-full rounded-2xl bg-fuchsia-500 px-4 py-3 font-semibold text-white transition hover:bg-fuchsia-400">
+                    Activate Operator Account
+                </button>
+            </form>
+            <p class="mt-4 text-xs leading-6 text-slate-400">
+                Use username/password sign-in today. If you later connect a Telegram bot token in the admin panel,
+                positive scan results can also be sent to your configured chat ID.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}
